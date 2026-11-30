@@ -74,6 +74,13 @@
             "url": "/pages/volunteer",
             "featured": false
           }
+        },
+        "x": {
+          "type": "social",
+          "settings": {
+            "platform": "x",
+            "url": "https://x.com/worldincommon"
+          }
         }
       },
       "block_order": [
@@ -84,7 +91,8 @@
         "journal",
         "yt",
         "tt",
-        "ig"
+        "ig",
+        "x"
       ],
       "settings": {
         "title": "World in Common",
