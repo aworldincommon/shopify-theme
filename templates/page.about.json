@@ -85,10 +85,23 @@
         "padding_top": 16,
         "padding_bottom": 72
       }
+    },
+    "video": {
+      "type": "wic-video-intro",
+      "settings": {
+        "youtube_id": "cV2uMF02r9Q",
+        "kicker": "Watch",
+        "heading": "Who we are, in 35 seconds",
+        "text": "<p>We agree on more than we're told, and many of the solutions already exist. We bring them to light so together we can demand them.</p><p>Prefer to read? Keep scrolling.</p>",
+        "color_scheme": "scheme-1",
+        "padding_top": 8,
+        "padding_bottom": 40
+      }
     }
   },
   "order": [
     "header",
+    "video",
     "essay"
   ]
 }

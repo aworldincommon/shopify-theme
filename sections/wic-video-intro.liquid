@@ -1,0 +1,112 @@
+{{ 'section-wic-editorial.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  .wic-vintro__grid { display: grid; gap: 2.4rem; align-items: center; }
+  @media screen and (min-width: 750px) {
+    .wic-vintro__grid { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); gap: 5.6rem; }
+  }
+  .wic-vintro__frame {
+    position: relative; width: 100%; max-width: 32rem; margin: 0 auto; aspect-ratio: 9 / 16;
+    background: rgb(var(--color-foreground)); border: 0.3rem solid rgb(var(--color-foreground));
+    box-shadow: 0.8rem 0.8rem 0 rgb(var(--color-foreground)); overflow: hidden;
+  }
+  .wic-vintro__frame iframe, .wic-vintro__play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .wic-vintro__play { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; display: block; width: 100%; }
+  .wic-vintro__btn {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 8.4rem; height: 8.4rem; border-radius: 50%; background: #A3161A; color: #fff;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 0.4rem 1.6rem rgba(0,0,0,.35);
+    transition: transform .15s ease;
+  }
+  .wic-vintro__play:hover .wic-vintro__btn, .wic-vintro__play:focus-visible .wic-vintro__btn { transform: translate(-50%, -50%) scale(1.08); }
+  .wic-vintro__play:focus-visible { outline: 0.3rem solid #A3161A; outline-offset: 0.3rem; }
+  .wic-vintro__btn svg { width: 3.2rem; height: 3.2rem; margin-left: 0.5rem; }
+  .wic-vintro__kicker { margin: 0 0 0.8rem; }
+  .wic-vintro__heading { margin: 0 0 1.2rem; }
+  .wic-vintro__text > *:last-child { margin-bottom: 0; }
+  @media screen and (max-width: 749px) { .wic-vintro__copy { text-align: center; } .wic-vintro__frame { max-width: 28rem; } }
+{%- endstyle -%}
+
+{%- comment -%}
+  A short film next to (or above) the page copy, for people who'd rather watch than read.
+  YouTube loads only after a tap (privacy-enhanced youtube-nocookie domain): no third-party
+  requests or cookies before the visitor chooses to play.
+{%- endcomment -%}
+<div class="wic-vintro color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width section-{{ section.id }}-padding">
+    <div class="wic-vintro__grid">
+      <div class="wic-vintro__frame" data-wic-vintro data-yt="{{ section.settings.youtube_id | escape }}">
+        <button type="button" class="wic-vintro__play" aria-label="{{ 'sections.wic_video_intro.play' | t }}: {{ section.settings.heading | escape }}">
+          {%- if section.settings.cover != blank -%}
+            {{ section.settings.cover | image_url: width: 640 | image_tag: loading: 'lazy', alt: '', widths: '320, 480, 640', sizes: '(min-width: 750px) 320px, 280px' }}
+          {%- else -%}
+            <img src="{{ 'wic-who-we-are-cover.jpg' | asset_url }}" alt="" width="540" height="960" loading="lazy">
+          {%- endif -%}
+          <span class="wic-vintro__btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="wic-vintro__copy">
+        {%- if section.settings.kicker != blank -%}
+          <p class="wic-vintro__kicker wic-mono wic-accent-burgundy">{{ section.settings.kicker | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="wic-vintro__heading h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="wic-vintro__text rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll('[data-wic-vintro]').forEach(function (frame) {
+      var btn = frame.querySelector('.wic-vintro__play');
+      if (!btn || !frame.dataset.yt) return;
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(frame.dataset.yt) +
+          '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+        f.title = btn.getAttribute('aria-label');
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        frame.replaceChildren(f);
+        f.focus();
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video intro",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "youtube_id", "label": "YouTube video ID", "info": "The part after /shorts/ or watch?v= in the link.", "default": "cV2uMF02r9Q" },
+    { "type": "image_picker", "id": "cover", "label": "Cover image (vertical 9:16)", "info": "Optional. Defaults to the Who We Are cover." },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Watch" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Who we are, in 35 seconds" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sections.all.colors.label", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "t:sections.all.padding.padding_bottom", "default": 40 }
+  ],
+  "presets": [{ "name": "Video intro" }]
+}
+{% endschema %}

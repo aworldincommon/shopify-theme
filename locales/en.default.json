@@ -271,6 +271,9 @@
     }
   },
   "sections": {
+    "wic_video_intro": {
+      "play": "Play video"
+    },
     "wic_home": {
       "price_label": "Price",
       "price_tbd": "TBD",
